@@ -18,10 +18,12 @@ ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
 
-# Pull in the fixed zlib (CVE-2026-76844, CVE-2026-85091) until the pinned base image
-# digest catches up. Remove once Trivy no longer reports it without this line.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends --only-upgrade zlib1g \
+# Apply the Debian security fixes the pinned base image digest does not include yet (CI's Trivy
+# scan fails on any fixed HIGH/CRITICAL finding, e.g. zlib1g, libzstd1). It is a no-op once
+# Dependabot bumps the digest. Error-Mode=any makes a failed index fetch fail the build; by default
+# apt-get update only warns, and the image would silently ship unpatched.
+RUN apt-get -o APT::Update::Error-Mode=any update \
+    && apt-get upgrade -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Hugging Face Spaces runs containers as uid 1000; do the same everywhere.
