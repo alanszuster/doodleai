@@ -23,6 +23,11 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.4",
 ]
+deploy = [
+    # The hf CLI the deploy workflow runs, from the lockfile (exact version, hashes checked).
+    # Keyless Trusted Publisher login needs >= 1.19.
+    "huggingface-hub>=1.19.0",
+]
 training = [
     "matplotlib>=3.11.2",
     "requests>=2.34.2",
