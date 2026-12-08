@@ -362,6 +362,9 @@ dependencies = [
 ]
 
 [package.dev-dependencies]
+deploy = [
+    { name = "huggingface-hub" },
+]
 dev = [
     { name = "bandit" },
     { name = "onnx" },
@@ -389,6 +392,7 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
+deploy = [{ name = "huggingface-hub", specifier = ">=1.19.0" }]
 dev = [
     { name = "bandit", specifier = ">=1.9.4" },
     { name = "onnx", specifier = ">=1.20.0" },
