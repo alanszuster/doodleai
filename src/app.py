@@ -14,7 +14,7 @@ from PIL import Image
 from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from auth import require_auth
+from auth import require_auth, start_jwks_refresher
 from buildinfo import __version__, app_info, model_info
 from classifier import DrawingClassifier
 
@@ -88,6 +88,7 @@ def init_model():
 
 
 init_model()
+start_jwks_refresher()
 
 
 def model_ready():
@@ -118,6 +119,13 @@ def start_request():
     g.started = time.perf_counter()
 
 
+def is_local_probe():
+    """The container's own HEALTHCHECK (every 30 s): logged at DEBUG so it does not drown the
+    log. Every other request, /health from outside included, is logged at INFO, so an outage
+    seen from outside can be matched against requests that did reach the app."""
+    return request.path == "/health" and request.remote_addr in ("127.0.0.1", "::1")
+
+
 @app.after_request
 def secure_response(response):
     response.headers["X-Request-ID"] = g.get("request_id", "")
@@ -125,15 +133,15 @@ def secure_response(response):
     response.headers["Cache-Control"] = "no-store"
     response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
     response.headers["Referrer-Policy"] = "no-referrer"
-    if request.path != "/health":
-        logger.info(
-            "request_id=%s method=%s path=%s status=%s duration_ms=%.0f",
-            g.get("request_id"),
-            request.method,
-            request.path,
-            response.status_code,
-            (time.perf_counter() - g.get("started", time.perf_counter())) * 1000,
-        )
+    logger.log(
+        logging.DEBUG if is_local_probe() else logging.INFO,
+        "request_id=%s method=%s path=%s status=%s duration_ms=%.0f",
+        g.get("request_id"),
+        request.method,
+        request.path,
+        response.status_code,
+        (time.perf_counter() - g.get("started", time.perf_counter())) * 1000,
+    )
     return response
 
 
