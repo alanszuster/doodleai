@@ -135,10 +135,22 @@ def test_external_health_requests_are_logged(client, caplog):
     assert len(health_lines(caplog)) == 1 and "duration_ms=" in health_lines(caplog)[0]
 
 
-def test_the_containers_own_healthcheck_is_not_logged(client, caplog):
+def test_the_containers_own_healthcheck_is_only_logged_at_debug(client, caplog):
     with caplog.at_level(logging.INFO, logger="doodleai"):
         client.get("/health", environ_overrides={"REMOTE_ADDR": "127.0.0.1"})
     assert health_lines(caplog) == []
+    with caplog.at_level(logging.DEBUG, logger="doodleai"):
+        client.get("/health", environ_overrides={"REMOTE_ADDR": "127.0.0.1"})
+    assert len(health_lines(caplog)) == 1
+
+
+def test_every_other_request_is_logged_at_info(client, caplog):
+    with caplog.at_level(logging.INFO, logger="doodleai"):
+        client.get("/status", environ_overrides={"REMOTE_ADDR": "127.0.0.1"})  # 401, local
+        client.get("/no-such-route")  # 404
+    lines = [r.getMessage() for r in caplog.records if "request_id=" in r.getMessage()]
+    assert any("path=/status" in line and "status=401" in line for line in lines)
+    assert any("path=/no-such-route" in line and "status=404" in line for line in lines)
 
 
 # --- server settings ------------------------------------------------------------------------

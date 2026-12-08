@@ -120,9 +120,10 @@ def start_request():
 
 
 def is_local_probe():
-    """The container's own HEALTHCHECK (every 30 s). Everything else is worth a log line,
-    so an outage seen from outside can be matched against requests that did reach the app."""
-    return request.remote_addr in ("127.0.0.1", "::1")
+    """The container's own HEALTHCHECK (every 30 s): logged at DEBUG so it does not drown the
+    log. Every other request, /health from outside included, is logged at INFO, so an outage
+    seen from outside can be matched against requests that did reach the app."""
+    return request.path == "/health" and request.remote_addr in ("127.0.0.1", "::1")
 
 
 @app.after_request
@@ -132,15 +133,15 @@ def secure_response(response):
     response.headers["Cache-Control"] = "no-store"
     response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
     response.headers["Referrer-Policy"] = "no-referrer"
-    if request.path != "/health" or not is_local_probe():
-        logger.info(
-            "request_id=%s method=%s path=%s status=%s duration_ms=%.0f",
-            g.get("request_id"),
-            request.method,
-            request.path,
-            response.status_code,
-            (time.perf_counter() - g.get("started", time.perf_counter())) * 1000,
-        )
+    logger.log(
+        logging.DEBUG if is_local_probe() else logging.INFO,
+        "request_id=%s method=%s path=%s status=%s duration_ms=%.0f",
+        g.get("request_id"),
+        request.method,
+        request.path,
+        response.status_code,
+        (time.perf_counter() - g.get("started", time.perf_counter())) * 1000,
+    )
     return response
 
 
