@@ -7,6 +7,7 @@ import onnxruntime as ort
 from PIL import Image
 
 from hidden_detector import DETECTOR_ERRORS, load_hidden_detector
+from ort_options import session_options
 
 logger = logging.getLogger(__name__)
 
@@ -85,7 +86,9 @@ class DrawingClassifier:
         if not os.path.exists(model_path):
             raise FileNotFoundError(f"Model file {model_path} not found")
         try:
-            session = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
+            session = ort.InferenceSession(
+                model_path, sess_options=session_options(), providers=["CPUExecutionProvider"]
+            )
         except Exception as exc:  # onnxruntime raises its own types for a bad file
             raise ValueError(f"Cannot load the ONNX model {model_path}: {exc}") from exc
         self._adopt(session)

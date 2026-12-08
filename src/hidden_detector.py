@@ -25,6 +25,8 @@ from onnxruntime.capi.onnxruntime_pybind11_state import (
     NotImplemented as OrtNotImplemented,
 )
 
+from ort_options import session_options
+
 DETECTOR_ERRORS = (
     OSError,
     ValueError,
@@ -52,7 +54,9 @@ class HiddenDetector:
         if not math.isfinite(threshold) or not 0 < threshold <= 1:
             raise ValueError("HIDDEN_DETECTOR_THRESHOLD must be between 0 and 1")
         self.threshold = threshold
-        self.session = ort.InferenceSession(path, providers=["CPUExecutionProvider"])
+        self.session = ort.InferenceSession(
+            path, sess_options=session_options(), providers=["CPUExecutionProvider"]
+        )
         inputs, outputs = self.session.get_inputs(), self.session.get_outputs()
         if (
             len(inputs) != 1

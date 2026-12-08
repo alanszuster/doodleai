@@ -22,6 +22,8 @@ are all set, so a half-finished configuration never lets anyone in.
 import hmac
 import logging
 import os
+import threading
+import time
 from functools import wraps
 
 import jwt
@@ -29,7 +31,12 @@ from flask import g, jsonify, request
 
 logger = logging.getLogger(__name__)
 
-JWKS_CACHE_SECONDS = 3600
+# Vercel's signing keys rotate rarely, and PyJWT fetches the set again on its own when a token
+# carries an unknown key id (at most once per cooldown), so a long cache is safe. The refresher
+# below re-fetches well before it expires, so no request ever waits for the fetch.
+JWKS_CACHE_SECONDS = 24 * 3600
+JWKS_REFRESH_SECONDS = 6 * 3600
+JWKS_RETRY_SECONDS = 60
 JWKS_TIMEOUT_SECONDS = 5
 CLOCK_SKEW_SECONDS = 30
 
@@ -39,6 +46,7 @@ ALLOWED_ALGORITHMS = ["RS256"]
 REQUIRED_CLAIMS = ["exp", "iat", "iss", "aud", "sub"]
 
 _jwks_clients = {}
+_jwks_lock = threading.Lock()
 
 
 class AuthError(Exception):
@@ -50,16 +58,49 @@ def _csv(name):
 
 
 def _get_jwks_client(issuer):
-    client = _jwks_clients.get(issuer)
-    if client is None:
-        client = jwt.PyJWKClient(
-            f"{issuer.rstrip('/')}/.well-known/jwks",
-            cache_jwk_set=True,
-            lifespan=JWKS_CACHE_SECONDS,
-            timeout=JWKS_TIMEOUT_SECONDS,
-        )
-        _jwks_clients[issuer] = client
-    return client
+    with _jwks_lock:
+        client = _jwks_clients.get(issuer)
+        if client is None:
+            client = jwt.PyJWKClient(
+                f"{issuer.rstrip('/')}/.well-known/jwks",
+                cache_jwk_set=True,
+                lifespan=JWKS_CACHE_SECONDS,
+                timeout=JWKS_TIMEOUT_SECONDS,
+            )
+            _jwks_clients[issuer] = client
+        return client
+
+
+def _refresh_jwks_forever(issuer):
+    """Keep the key cache warm: fetch now, then again every JWKS_REFRESH_SECONDS.
+
+    A failed fetch leaves the cached keys in place (PyJWT only replaces them on success), so
+    requests keep being verified; it is retried soon.
+    """
+    client = _get_jwks_client(issuer)
+    while True:
+        try:
+            client.get_signing_keys(refresh=True)
+        except (jwt.PyJWTError, OSError) as exc:
+            logger.warning("Could not refresh the OIDC signing keys: %s", exc)
+            delay = JWKS_RETRY_SECONDS
+        else:
+            logger.info("OIDC signing keys refreshed")
+            delay = JWKS_REFRESH_SECONDS
+        time.sleep(delay)
+
+
+def start_jwks_refresher():
+    """Start the background key refresh when OIDC is configured. Returns the thread or None."""
+    issuer = os.getenv("OIDC_ISSUER", "").strip()
+    audience = os.getenv("OIDC_AUDIENCE", "").strip()
+    if not (issuer and audience and _csv("OIDC_ALLOWED_SUBJECTS")):
+        return None
+    thread = threading.Thread(
+        target=_refresh_jwks_forever, args=(issuer,), name="jwks-refresher", daemon=True
+    )
+    thread.start()
+    return thread
 
 
 def verify_oidc_token(token):
