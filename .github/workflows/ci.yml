@@ -56,7 +56,9 @@ jobs:
       - name: Audit locked dependencies for known vulnerabilities
         run: |
           uv export --frozen --no-dev --no-emit-project -o requirements-audit.txt
-          uvx pip-audit -r requirements-audit.txt --no-deps --disable-pip
+          # GHSA-rr9w-vmjp-9cg9 / CVE-2026-137940: pillow ImageMath int divide DoS, no fix released yet.
+          # We don't use ImageMath. Remove this ignore once a patched pillow ships.
+          uvx pip-audit -r requirements-audit.txt --no-deps --disable-pip --ignore-vuln CVE-2026-137940
 
   test:
     runs-on: ubuntu-latest
