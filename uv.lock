@@ -1433,7 +1433,7 @@ wheels = [
 
 [[package]]
 name = "tensorflow-cpu"
-version = "2.22.0"
+version = "2.22.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "absl-py" },
@@ -1457,10 +1457,10 @@ dependencies = [
     { name = "wrapt" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/af/81/6941172dc12d1f0ce5eed5f90cdbbb68db31b0aa690a3160f3201842ced2/tensorflow_cpu-2.22.0-cp312-cp312-manylinux_2_27_x86_64.whl", hash = "sha256:364fb2fb3b2273f9489685ecc43372068f388339fbbe15a6637f78e60b253334", size = 293900451, upload-time = "2026-11-30T17:45:55.958Z" },
-    { url = "https://files.pythonhosted.org/packages/4a/8c/ac231246bb9fb23b0e6d806e5c35e091ea8af708e3151465c0bd577ae40a/tensorflow_cpu-2.22.0-cp312-cp312-win_amd64.whl", hash = "sha256:399a5ba627d92e91a1e7b096e49a81e74e3e361fddaec57c7dd0babd892ae646", size = 375016458, upload-time = "2026-11-30T17:46:06.866Z" },
-    { url = "https://files.pythonhosted.org/packages/b7/f6/c0571a1fb010b0d1503c2c3e104880eaec1abbf9746498ad37c37e52535e/tensorflow_cpu-2.22.0-cp313-cp313-manylinux_2_27_x86_64.whl", hash = "sha256:654dc27809ec0c2e40c3e932919b273ca81e4f764e298e75ccdf7d391df2b67b", size = 294040774, upload-time = "2026-11-30T17:46:17.393Z" },
-    { url = "https://files.pythonhosted.org/packages/2a/bb/dd3611a025898f8e2ca391d562320d0de8846718360986c890093b8b44f6/tensorflow_cpu-2.22.0-cp313-cp313-win_amd64.whl", hash = "sha256:80b00e70a05bb9f587fbaa7d874686e139f30f02373ed49e9de603e5c9ea894b", size = 375147895, upload-time = "2026-11-30T17:46:28.297Z" },
+    { url = "https://files.pythonhosted.org/packages/a7/6b/4b056f964ef90452d97389dea3bab7646377cfc8b3e14e72e4f74d3a767a/tensorflow_cpu-2.22.1-cp312-cp312-manylinux_2_27_x86_64.whl", hash = "sha256:fb8d8933e904476a96d3b9c0e9fd74d74a1e141d85315625d49e1e0cd945d03e", size = 293900754, upload-time = "2026-12-22T04:49:05.892Z" },
+    { url = "https://files.pythonhosted.org/packages/51/5c/77fe336c409c7726253d3eae1c8e3770a1a10aa4afb1d62134ba305f91a4/tensorflow_cpu-2.22.1-cp312-cp312-win_amd64.whl", hash = "sha256:745130e442d13b9173bdf4444adc9453d99a0bfaaa819d848fbf36543d146304", size = 375015880, upload-time = "2026-12-22T04:49:15.362Z" },
+    { url = "https://files.pythonhosted.org/packages/eb/11/631e01e7c119e35b80b1151e73dcb8600ff614dfb3155c4f6cfd5caed870/tensorflow_cpu-2.22.1-cp313-cp313-manylinux_2_27_x86_64.whl", hash = "sha256:35fe8293600854d747af3e7a9458d44b3aedf7d4783d040636061ba93b86e0aa", size = 294041049, upload-time = "2026-12-22T04:49:25.496Z" },
+    { url = "https://files.pythonhosted.org/packages/f7/b5/1d7986d4bbe1cb1f2371fb6488f44ccbcc8267cbaae3b40c763eb6eb7350/tensorflow_cpu-2.22.1-cp313-cp313-win_amd64.whl", hash = "sha256:09408bc13ff0751d94f3a8e38240bf1c92d2b076f5a8df8b54f2231f31770973", size = 375146428, upload-time = "2026-12-22T04:49:35.343Z" },
 ]
 
 [[package]]
@@ -1474,18 +1474,18 @@ wheels = [
 
 [[package]]
 name = "tf2onnx"
-version = "1.17.0"
+version = "1.18.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "flatbuffers" },
     { name = "numpy" },
     { name = "onnx" },
-    { name = "protobuf" },
+    { name = "packaging" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/8e/62/09bc2e8a91c717a2b37b6631ad08535f1f04d951010abbc5b6e446c988eb/tf2onnx-1.17.0.tar.gz", hash = "sha256:998dc1841d5e2405226d985f28287570569034b7609924a52fb297b42462c1c1", size = 591633, upload-time = "2026-03-04T19:37:23.256Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/aa/f2/54fa081971fb3a5136bbe64af852212a0adb74c4ff439f007e8197892e90/tf2onnx-1.18.0.tar.gz", hash = "sha256:a5973a0fff1c3b7feac51376a7a2f0c73bc8687bf23368c5e32cb44737cbb6b7", size = 437942, upload-time = "2026-12-23T17:33:26.015Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/98/83/05d2b28b2246118105c48a7a8c02e3419f2ea0fff0bb49a8bd7876e7373c/tf2onnx-1.17.0-py3-none-any.whl", hash = "sha256:64506e0ff12ddb21918b5659541577a4e9eec06d6bb1f2c7c4ebba5b09f30dba", size = 839132, upload-time = "2026-03-04T19:37:21.236Z" },
+    { url = "https://files.pythonhosted.org/packages/e6/fe/aae776f382a1fc9d64a833809bfe2b4e326d8c2c0827d59cffd735fbfe86/tf2onnx-1.18.0-py3-none-any.whl", hash = "sha256:6132fb1680c5367433c18569a0d1155aa9e06122d0e29b403124ed982375cf6c", size = 475204, upload-time = "2026-12-23T17:33:24.519Z" },
 ]
 
 [[package]]
